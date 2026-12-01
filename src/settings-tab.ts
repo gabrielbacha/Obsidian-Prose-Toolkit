@@ -3,7 +3,16 @@ import {
 	Modal,
 	type SettingDefinitionItem,
 } from "obsidian";
-import { ABOUT_AND_FEEDBACK, BUG_REPORT_URL, FEATURE_REQUEST_URL, MORE_PLUGINS_URL, WEBSITE_URL } from "./external-links";
+import {
+	ABOUT_AND_FEEDBACK,
+	BUG_REPORT_URL,
+	COMPANION_TOOLS,
+	FEATURE_REQUEST_URL,
+	GITHUB_REPO_URL,
+	MORE_PLUGINS_URL,
+	STAR_ON_GITHUB_LABEL,
+	WEBSITE_URL,
+} from "./external-links";
 import {
 	DEFAULT_SENTENCE_REGEX,
 	isValidSentenceRegex,
@@ -61,7 +70,8 @@ export class ProseToolkitSettingTab extends PluginSettingTab {
 								.addButton((button) => button.setButtonText(ABOUT_AND_FEEDBACK.websiteLabel).setCta().onClick(() => openExternalLink(WEBSITE_URL)))
 								.addButton((button) => button.setButtonText(ABOUT_AND_FEEDBACK.morePluginsLabel).onClick(() => openExternalLink(MORE_PLUGINS_URL)))
 								.addButton((button) => button.setButtonText(ABOUT_AND_FEEDBACK.featureRequestLabel).onClick(() => openExternalLink(FEATURE_REQUEST_URL)))
-								.addButton((button) => button.setButtonText(ABOUT_AND_FEEDBACK.bugReportLabel).onClick(() => openExternalLink(BUG_REPORT_URL)));
+								.addButton((button) => button.setButtonText(ABOUT_AND_FEEDBACK.bugReportLabel).onClick(() => openExternalLink(BUG_REPORT_URL)))
+								.addButton((button) => button.setButtonText(STAR_ON_GITHUB_LABEL).onClick(() => openExternalLink(GITHUB_REPO_URL)));
 						},
 					},
 				],
@@ -190,6 +200,20 @@ export class ProseToolkitSettingTab extends PluginSettingTab {
 						() => !this.isExplodeEnabled(),
 					),
 				],
+			},
+			{
+				type: "group",
+				heading: "Also by Gabriel Bacha",
+				items: COMPANION_TOOLS.map((tool) => ({
+					name: tool.name,
+					desc: tool.description,
+					render: (setting) => {
+						setting
+							.setName(tool.name)
+							.setDesc(tool.description)
+							.addButton((button) => button.setButtonText(tool.label).onClick(() => openExternalLink(tool.url)));
+					},
+				})),
 			},
 		];
 	}

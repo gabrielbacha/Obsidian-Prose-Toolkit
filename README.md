@@ -17,6 +17,10 @@ Navigate, format, and extract prose in Obsidian without leaving your note.
   </p>
 </div>
 
+## Screenshot
+
+![Prose Toolkit selecting and highlighting sentences alongside the extracted highlights note in Obsidian](Screenshot1.png)
+
 Prose Toolkit combines sentence-aware editing commands with a flexible Markdown highlight extractor. It works locally, makes no network requests, collects no telemetry, and supports desktop and mobile Obsidian.
 
 Requires Obsidian 1.13.0 or later.
@@ -126,6 +130,19 @@ Native checks cover public editor selection, formatting, whitespace, undo and mu
 ## License
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## More Obsidian tools by Gabriel Bacha
+
+- **[Better Search](https://mindfulapps.xyz/better-search/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — VS Code-style typo-tolerant fuzzy search with grouped matches and live preview.
+- **[Bases Visuals](https://mindfulapps.xyz/bases-visuals/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Notion-style pill colors, conditional formatting, and reusable layouts for Obsidian Bases.
+- **[Folder Toolkit](https://mindfulapps.xyz/folder-toolkit/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Folder and note colors, cascading subtree borders, hiding, and temporary Focus Mode.
+- **[Section Variants](https://mindfulapps.xyz/section-variants/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Switch and compare parallel versions of Markdown sections inside one note.
+- **[Run in Background](https://mindfulapps.xyz/run-in-background/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Keep desktop Obsidian vaults in the background or system tray so Sync continues.
+- **[Trash Explorer for Sync](https://mindfulapps.xyz/trash-explorer-for-sync/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Search, filter, preview, and restore files deleted through Obsidian Sync.
+- **[Lucy Theme](https://mindfulapps.xyz/lucy/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Clean, Notion-inspired writing theme for Obsidian, Typora, and Zed.
+- **[BaseStudio](https://basestudio.dev/?utm_source=obsidian_community&utm_medium=referral&utm_campaign=obsidian_assets&utm_content=prose_toolkit_readme_crosslink)** — Local database app (tables, boards, calendars, timelines, CLI & MCP) built on Obsidian Bases and plain Markdown.
+
+> **Settings links disclosure:** This plugin's Settings tab includes static links to Gabriel Bacha's other Obsidian tools, BaseStudio, and GitHub. No network requests, remote ads, or telemetry are used.
 
 ---
 

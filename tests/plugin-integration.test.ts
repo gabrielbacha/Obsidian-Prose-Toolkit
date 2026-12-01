@@ -215,6 +215,7 @@ describe("plugin integration", () => {
 			"Sentence navigation",
 			"Highlight extraction",
 			"Exploded notes",
+			"Also by Gabriel Bacha",
 		]);
 		const explodeControl = definitions[3].items?.[0].control;
 		expect(
