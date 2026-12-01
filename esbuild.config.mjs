@@ -1,4 +1,5 @@
 import esbuild from "esbuild";
+import { devVault } from "./scripts/dev-vault.mjs";
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import path from "node:path";
@@ -22,7 +23,7 @@ const context = await esbuild.context({
 				return { contents: "export default " + JSON.stringify(worker.outputFiles[0].text) + ";", loader: "js", watchFiles: Object.keys(worker.metafile.inputs).map((file) => path.resolve(file)) };
 			});
 		},
-	}],
+	}, devVault],
 	bundle: true,
 	external: [
 		"obsidian",
