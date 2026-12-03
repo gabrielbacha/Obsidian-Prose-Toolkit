@@ -1,4 +1,10 @@
-export const DEFAULT_SENTENCE_REGEX = String.raw`[^.!?\s][^.!?]*(?:[.!?](?!['"]?\s|$)[^.!?]*)*[.!?]?['"]?(?=\s|$)`;
+// Closing quotes and inline Markdown markers (==, **, *, _, </mark>) after terminal punctuation end the sentence with it.
+const SENTENCE_CLOSERS = String.raw`(?:==|\*\*|<\/mark>|[*_'"])*`;
+export const DEFAULT_SENTENCE_REGEX = String.raw`[^.!?\s][^.!?]*(?:[.!?](?!${SENTENCE_CLOSERS}(?:\s|$))[^.!?]*)*[.!?]?${SENTENCE_CLOSERS}(?=\s|$)`;
+/** Earlier defaults. Saved copies of these are read as the current default, so users who never edited the expression get its fixes. */
+export const LEGACY_DEFAULT_SENTENCE_REGEXES: readonly string[] = [
+	String.raw`[^.!?\s][^.!?]*(?:[.!?](?!['"]?\s|$)[^.!?]*)*[.!?]?['"]?(?=\s|$)`,
+];
 
 export type OutputFormat = "paragraphs" | "bullets";
 
@@ -64,7 +70,8 @@ export function normalizeSettings(value: unknown): ProseToolkitSettings {
 		if (key === "outputFormat") {
 			if (candidate === "paragraphs" || candidate === "bullets") merged.outputFormat = candidate;
 		} else if (key === "sentenceRegexSource") {
-			if (typeof candidate === "string" && isValidSentenceRegex(candidate)) merged.sentenceRegexSource = candidate;
+			if (typeof candidate === "string" && isValidSentenceRegex(candidate))
+				merged.sentenceRegexSource = LEGACY_DEFAULT_SENTENCE_REGEXES.includes(candidate) ? DEFAULT_SENTENCE_REGEX : candidate;
 		} else if (key === "headlineText") {
 			if (typeof candidate === "string") merged.headlineText = candidate;
 		} else if (typeof candidate === "boolean") merged[key] = candidate;

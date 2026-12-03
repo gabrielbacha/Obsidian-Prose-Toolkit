@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
 	compileSentenceRegex,
+	DEFAULT_SENTENCE_REGEX,
 	DEFAULT_SETTINGS,
 	isValidSentenceRegex,
+	LEGACY_DEFAULT_SENTENCE_REGEXES,
 	normalizeSettings,
 	settingsProblem,
 } from "../src/settings";
@@ -34,6 +36,12 @@ describe("settings", () => {
 		expect(settingsProblem({ schemaVersion: 99 })).toMatch(/unsupported version/);
 		expect(settingsProblem({ createNewFile: "true" })).toMatch(/invalid types/);
 		expect(settingsProblem({ schemaVersion: 1, createNewFile: false })).toBeNull();
+	});
+
+	it("reads a saved earlier default expression as the current default and keeps custom ones", () => {
+		for (const legacy of LEGACY_DEFAULT_SENTENCE_REGEXES)
+			expect(normalizeSettings({ sentenceRegexSource: legacy }).sentenceRegexSource).toBe(DEFAULT_SENTENCE_REGEX);
+		expect(normalizeSettings({ sentenceRegexSource: "[^.]+" }).sentenceRegexSource).toBe("[^.]+");
 	});
 
 	it("validates and compiles sentence expressions", () => {

@@ -70,6 +70,31 @@ describe("formatting commands", () => {
 	});
 });
 
+describe("sentence formatting next to existing formatting", () => {
+	const highlighted = "==Nobody read the note.== Two people asked the manager.";
+	it.each([
+		[HIGHLIGHT_WRAPPER, "==Nobody read the note.== ==Two people asked the manager.=="],
+		[BOLD_WRAPPER, "==Nobody read the note.== **Two people asked the manager.**"],
+		[BOLD_HIGHLIGHT_WRAPPER, "==Nobody read the note.== ==**Two people asked the manager.**=="],
+	])("formats only the sentence after a highlighted one", (wrapper, expected) => {
+		const mock = new MockEditor(highlighted, { line: 0, ch: highlighted.indexOf("people") });
+		toggleSentenceFormat(mock.asEditor(), pattern(), wrapper);
+		expect(mock.getValue()).toBe(expected);
+		toggleSentenceFormat(mock.asEditor(), pattern(), wrapper);
+		expect(mock.getValue()).toBe(highlighted);
+	});
+
+	it.each([
+		["**Bold one.** Next one.", "**Bold one.** ==Next one.=="],
+		["==**Both.**== Next one.", "==**Both.**== ==Next one.=="],
+		["<mark>Marked.</mark> Next one.", "<mark>Marked.</mark> ==Next one.=="],
+	])("highlights only the sentence after %s", (text, expected) => {
+		const mock = new MockEditor(text, { line: 0, ch: text.indexOf("Next") + 2 });
+		toggleSentenceFormat(mock.asEditor(), pattern(), HIGHLIGHT_WRAPPER);
+		expect(mock.getValue()).toBe(expected);
+	});
+});
+
 describe("sentence formatting preserves Markdown structure", () => {
 	it.each(["- ", "2) ", "> > ", "\t> - [x] "])("formats only prose after %s", (prefix) => {
 		const editor = new MockEditor(prefix + "A sentence. Next.", { line: 0, ch: prefix.length + 3 });

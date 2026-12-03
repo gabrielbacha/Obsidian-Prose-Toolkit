@@ -23,6 +23,26 @@ describe("sentence ranges", () => {
 	});
 
 	it.each([
+		["==Nobody read it.== Two people asked.", ["==Nobody read it.==", "Two people asked."]],
+		["**Bold one.** Next!", ["**Bold one.**", "Next!"]],
+		["==**Both.**== After.", ["==**Both.**==", "After."]],
+		["*Lean.* _Tilt?_ End", ["*Lean.*", "_Tilt?_", "End"]],
+		["<mark>Marked.</mark> After.", ["<mark>Marked.</mark>", "After."]],
+		['He said "hi."== Then.', ['He said "hi."==', "Then."]],
+	])("ends a sentence at punctuation followed by closing markers in %s", (text, expected) => {
+		expect(sentenceRanges(text, pattern()).map((range) => text.slice(range.from, range.to))).toEqual(expected);
+	});
+
+	it("keeps markers that do not follow terminal punctuation inside the sentence", () => {
+		const text = "A ==marked== word. snake_case_name. Next";
+		expect(sentenceRanges(text, pattern()).map((range) => text.slice(range.from, range.to))).toEqual([
+			"A ==marked== word.",
+			"snake_case_name.",
+			"Next",
+		]);
+	});
+
+	it.each([
 		["- Item", 2],
 		["  * Item", 4],
 		["1. Item", 3],
