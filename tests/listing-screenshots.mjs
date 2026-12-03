@@ -112,7 +112,7 @@ try {
 			writeClipboard: async () => {},
 			openFile: async target => {
 				const leaf = window.app.workspace.getLeaf('split', 'vertical');
-				// Reading view: the note's operation marker is an HTML comment, hidden there.
+				// Reading view shows the finished note as a reader sees it.
 				await leaf.openFile(window.app.vault.getAbstractFileByPath(target), { state: { mode: 'preview' } });
 			},
 		});

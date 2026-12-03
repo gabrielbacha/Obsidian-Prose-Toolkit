@@ -277,7 +277,17 @@ describe("extraction request boundaries", () => {
 		const results = await Promise.all([1, 2].map(() => coordinateExtraction("==Point==", "Source", settings({ createNewFile: true }), memory.environment)));
 		expect(results.map((result) => result.mainFilePath).sort()).toEqual(["Highlights for Source 2.md", "Highlights for Source.md"]);
 		expect(new Set(results.map((result) => result.operationId)).size).toBe(2);
-		for (const result of results) expect(memory.files.get(result.mainFilePath!)).toContain(result.operationId);
+		for (const result of results) expect(memory.files.get(result.mainFilePath!)).toBe(result.markdown + "\n## Source\n\n- [[Source]]\n");
+	});
+	it("writes generated notes without marker text, so Live Preview shows only their content", async () => {
+		const memory = memoryEnvironment();
+		await coordinateExtraction("==Point==", "Source", settings({ createNewFile: true, createLinks: true, explodeIntoNotes: true }), memory.environment);
+		expect(memory.files.size).toBe(2);
+		for (const contents of memory.files.values()) {
+			expect(contents).not.toContain("<!--");
+			expect(contents).not.toContain("%%");
+		}
+		expect(memory.files.get("Point.md")!.startsWith("## Source\n")).toBe(true);
 	});
 	it("continues exploded creation after summary opening fails", async () => {
 		const memory = memoryEnvironment();

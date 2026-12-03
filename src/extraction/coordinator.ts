@@ -35,6 +35,17 @@ export interface ExtractionResult {
 	markdown: string;
 }
 const MAX_COLLISION_ATTEMPTS = 1000;
+/**
+ * Check-then-create steps run one at a time in this plugin instance, so an operation always sees notes that another
+ * operation here created and moves on to the next name. A note found after a failed create was therefore not written
+ * by this instance; identical contents confirm a create whose response was lost. Generated notes carry no marker.
+ */
+let creationTurn: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(task: () => Promise<T>): Promise<T> {
+	const run = creationTurn.then(task, task);
+	creationTurn = run.then(() => undefined, () => undefined);
+	return run;
+}
 function markdownPath(basename: string): string {
 	return basename.toLowerCase().endsWith(".md") ? basename : `${basename}.md`;
 }
@@ -55,7 +66,6 @@ export async function coordinateExtraction(
 	const parsed = options.highlights ?? extractHighlights(markdown, settings.useBoldForHighlights);
 	const rendered = renderExtraction(parsed, source, settings);
 	const operationId = localId();
-	const marker = `<!-- prose-toolkit-operation: ${operationId} -->`;
 	const result: ExtractionResult = {
 		operationId, cancelled: false, found: parsed.length, clipboardCopied: false, mainFilePath: null, mainOpened: false, mainUncertainPath: null,
 		explodedCreated: 0, explodedSkipped: 0, explodedFailed: 0, explodedOpened: 0, explodedUncertain: 0,
@@ -104,21 +114,28 @@ export async function coordinateExtraction(
 		catch (error) { failed("opening", error, path); return false; }
 	}
 	const cancelled = () => { result.cancelled = options.signal?.aborted === true; return result.cancelled; };
+	/** Creates the note only when the path is free; "unknown" means existence could not be checked. */
+	function createIfFree(path: string, contents: string) {
+		return oneAtATime(async (): Promise<"cancelled" | "unknown" | "present" | Awaited<ReturnType<typeof create>>> => {
+			if (cancelled()) return "cancelled";
+			const present = await exists(path);
+			if (cancelled()) return "cancelled";
+			if (present === null) return "unknown";
+			if (present) return "present";
+			return create(path, contents);
+		});
+	}
 	if (!parsed.length || cancelled()) return result;
 	try { await environment.writeClipboard(rendered.markdown); result.clipboardCopied = true; result.outcomes.push({ stage: "clipboard", status: "complete" }); }
 	catch (error) { failed("clipboard", error); }
 	if (cancelled() || !settings.createNewFile) return result;
 	const stem = `Highlights for ${sanitizeNoteBasename(sourceTitle(source)) || "Untitled"}`;
-	const mainContents = `${marker}\n${rendered.markdown}\n## Source\n\n- ${sourceLink(source)}\n`;
+	const mainContents = `${rendered.markdown}\n## Source\n\n- ${sourceLink(source)}\n`;
 	for (let attempt = 1; attempt <= MAX_COLLISION_ATTEMPTS; attempt++) {
 		const path = markdownPath(attempt === 1 ? stem : `${stem} ${attempt}`);
-		if (cancelled()) return result;
-		const present = await exists(path);
-		if (cancelled()) return result;
-		if (present === null) return result;
-		if (present) continue;
-		const created = await create(path, mainContents);
-		if (created === "collision") continue;
+		const created = await createIfFree(path, mainContents);
+		if (created === "cancelled" || created === "unknown") return result;
+		if (created === "present" || created === "collision") continue;
 		if (created === "uncertain") { result.mainUncertainPath = path; return result; }
 		if (created === "failed") return result;
 		result.mainFilePath = path;
@@ -136,14 +153,12 @@ export async function coordinateExtraction(
 		const path = markdownPath(item.noteBasename);
 		if (pathsSeen.has(path)) { result.explodedSkipped++; continue; }
 		pathsSeen.add(path);
-		if (cancelled()) return result;
-		const present = await exists(path);
-		if (cancelled()) return result;
-		if (present === null) { result.explodedFailed++; continue; }
-		if (present) { result.explodedSkipped++; result.outcomes.push({ stage: "creation", status: "skipped", path }); continue; }
 		const quote = settings.createContextualQuotes ? item.context : item.text;
-		const contents = `${marker}\n## Source\n\n> ${quote}[^1]\n\n[^1]: ${sourceLink(source)}\n`;
-		const created = await create(path, contents);
+		const contents = `## Source\n\n> ${quote}[^1]\n\n[^1]: ${sourceLink(source)}\n`;
+		const created = await createIfFree(path, contents);
+		if (created === "cancelled") return result;
+		if (created === "unknown") { result.explodedFailed++; continue; }
+		if (created === "present") { result.explodedSkipped++; result.outcomes.push({ stage: "creation", status: "skipped", path }); continue; }
 		if (created === "collision") result.explodedSkipped++;
 		else if (created === "failed") result.explodedFailed++;
 		else if (created === "uncertain") result.explodedUncertain++;
